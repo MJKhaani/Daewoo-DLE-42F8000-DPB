@@ -2,7 +2,15 @@
 
 Updated 2026-12-31.
 
-## Exact-model firmware archive located
+## Local upgrade package comparison, 2026-12-31
+
+A locally supplied MstarUpgrade.bin is available under the ignored backups directory. Its origin relative to the supplier archive below is unverified. Size 825507864 bytes, SHA-256 `809ab8683caed8bbdedaae76045ab18b9f4a7e79cd833f6e911c8f7aee3c0e4d`.
+
+Offline inspection found ten partition declarations matching the [live partition sizes](live-device.md). The embedded system image contains the same V01.07.14 build display string. Boot and recovery at offsets 0x804000 and 0x4000 have valid payload CRC32 values. Their 3608024-byte kernel components match the live copies exactly. Both decompressed ramdisks differ, as do the raw system and tvservice images. The significance of these differences remains unknown.
+
+**Do not run this package as a backup or test.** Its script removes the partition table, recreates partitions and erases userdata and TV settings. Panel and customer compatibility, authenticity, recovery entry and rollback remain unverified.
+
+## Original supplier archive lead
 
 The supplier's original [Telegram post #2166](https://t.me/UpdateTV_ir/2166) links the following Google Drive archive:
 

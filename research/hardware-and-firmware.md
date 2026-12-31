@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Brand/model | Daewoo DLE-42F8000-DPB | Rear label |
 | Screen | 42-inch, 1920x1080 | Model / TV System Info |
-| Power | AC 100â€“240 V, 50/60 Hz, 80 W | Rear label |
+| Power | AC 100–240 V, 50/60 Hz, 80 W | Rear label |
 | OEM | Skyworth Group Co., Ltd. | build.prop |
 | Customer variant | SNOWA | build.prop |
 | Chassis | 5M96T | build.prop |

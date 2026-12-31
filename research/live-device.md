@@ -36,4 +36,10 @@ Validated legacy shell newline conversion against the independently pulled confi
 
 Both images are legacy U-Boot ARM Linux multi-images with valid header and payload CRC32, load and entry 0x40208000. Identical 3608024-byte first components precede ramdisks of 185265 bytes (boot) and 2868565 bytes (recovery). Both partitions contain additional non-padding bytes beyond the declared payload. Preserve full images. CRC success does not establish signature requirements or bootability.
 
-Next, preserve remaining firmware and calibration data privately, account for consistency of live writable volumes, verify independent recovery and compare vendor kernel sources against the captured configuration. No restore test or custom build yet.
+## Live eMMC backup, 2026-12-31
+
+The ignored backups/V01.07.14 directory contains 14 raw images plus two kernel configuration files. The split user area covers all 7733248 sectors (3776 MiB), including the first 7 MiB, p1 through p10 in numeric order and the final 166.5 MiB. The two additional 2 MiB hardware boot areas are separate. layout.txt records ordering and the concatenated SHA-256. All 16 files were reread and checked against SHA256SUMS. Seven ext4 signatures were confirmed.
+
+The read-only capture used gzip streams checked for integrity and expected decoded lengths. For large offsets the reader checked the kernel file position before reading. Userdata resumed after network interruptions. The running TV could change writable filesystems throughout capture. Treat these images as sensitive, non-atomic evidence. Local checksums do not prove filesystem consistency or successful recovery. No restore test or custom build yet.
+
+Next, verify independent recovery, identify calibration storage and compare vendor kernel sources against the captured configuration. See the [upgrade package comparison](firmware-acquisition.md).

@@ -31,10 +31,10 @@
 | Network ADB | TCP 5555 listening after factory switch; host verified, shell UID 2000 and stock su UID 0 |
 | USB gadget | Android USB class absent in running sysfs |
 | Factory application | APK inspected; factory menu and Adbd Enable switch confirmed on device |
-| Stock recovery package | Exact-model archive link located, not downloaded or verified |
+| Stock recovery package | [Local upgrade package compared](firmware-acquisition.md), panel compatibility and rollback unverified |
 | Related kernel / bootloader source | Edison source leads identified; exact board compatibility unverified |
 | Original deleted GitHub repo | Not recovered |
-| [Backup and live diagnostics](live-device.md) | Boot and recovery saved privately, full backup pending |
+| [Backup and live diagnostics](live-device.md) | All exposed eMMC regions captured privately, live consistency and restoration unverified |
 | Custom ROM | Not built or flashed |
 
 ## Evidence policy

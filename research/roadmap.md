@@ -17,7 +17,8 @@ Goal: a native television-oriented Android system on the stock Daewoo hardware, 
 - [ ] Verify recovery entry and restore procedure independently of Android.
 - [ ] Locate exact source/BSP and original removed repository if possible.
 - [ ] Acquire and hash known-good firmware with exact customer and panel identifiers; validate packaging and recovery method.
-- [ ] Back up boot, recovery, system, bootloader, partition tables, factory/calibration and other essential partitions via verified read-only method. Preserve private data and device-specific keys locally; never publish them.
+- [x] Capture all exposed eMMC regions privately and verify local checksums.
+- [ ] Validate writable filesystem consistency and locate bootloader and calibration data. Keep device-specific keys and private images outside Git.
 - [ ] Plan and verify recovery before flashing anything.
 
 ## Porting gates
