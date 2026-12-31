@@ -54,7 +54,7 @@ The manifest's singleTask mode means exit an existing screen before subsequent l
 - SkyGeneralConfig.loadGeneralConfig uses /skydir/general_config.xml if present; compiled default MENU_DIR=/skydir/menu, SKY_DIR=/skydir, RES_DIR=/skydir/res, PLUGIN_DIR=/skydir/plugins. SkyMenuService.getMenuService constructs MENU_DIR + /menu.xml. Actual path may be overridden by general_config.xml.
 - No clear literal ADB-enable entry was identified in this APK; the factory menu is data/service driven. Actual TV inspection has confirmed an Adbd Enable switch, despite its absence as a clear literal in the APK.
 - Read-only acquisition requests: ls -l /skydir, ls -l /skydir/menu, cat /skydir/general_config.xml, ls /system/app | grep -i standard, pm list packages -f | grep -i standard. Export matching StandardServices APK and vendor menu XML if readable. Avoid copying personal data.
-- No factory setting or firmware modification was performed. Do not alter panel, calibration, ADC, white balance, factory reset or unrelated settings. ADB status remains unresolved.
+- No firmware modification was performed; the factory ADB switch has now been enabled. Do not alter panel, calibration, ADC, white balance, factory reset or unrelated settings. Network listener is now confirmed; host connection and root remain unverified.
 
 ## Other Setting submenu — confirmed 2026-12-31
 
@@ -73,6 +73,10 @@ Owner photograph confirms the following relevant factory settings:
 
 The menu also contains Reset, Restoring factory state, PQ_UPDATE and LOGO. Do not change these. The device MAC address is deliberately omitted.
 
-The next test is to select Adbd Enable and change 0 to 1, then inspect `getprop init.svc.adbd`, `getprop service.adb.tcp.port`, `getprop persist.adb.tcp.port`, `ps | grep adbd`, and `netstat -lnt`. If TCP port 5555 is available, test `adb connect TV_IP:5555` from a trusted local network. A reboot may be required if the switch does not take immediate effect. No successful connection or change has yet been reported. Legacy ADB may be unauthenticated; avoid exposure to untrusted networks.
+The next test is to select Adbd Enable and change 0 to 1, then inspect `getprop init.svc.adbd`, `getprop service.adb.tcp.port`, `getprop persist.adb.tcp.port`, `ps | grep adbd`, and `netstat -lnt`. If TCP port 5555 is available, test `adb connect TV_IP:5555` from a trusted local network. A reboot may be required if the switch does not take immediate effect. Subsequent testing confirms the daemon and listener started (see below); a host connection remains unverified. Legacy ADB may be unauthenticated; avoid exposure to untrusted networks.
 
 FAC232 and Print into USB behavior are not yet verified. Do not change UART or watchdog settings at this stage. Software Update is not evidence of a backup function.
+
+## ADB activation result
+
+Owner screenshot confirms `getprop init.svc.adbd` returns `running`, `ps | grep adbd` lists `/sbin/adbd` under user `shell`, and `netstat -lnt` shows `0.0.0.0:5555 LISTEN`. The two TCP port properties remain empty. The manufacturer switch is effective on this firmware; host connection and root are not yet confirmed. See [factory-menu-access.md](factory-menu-access.md) for the reproducible procedure.
