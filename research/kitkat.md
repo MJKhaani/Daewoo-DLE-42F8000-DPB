@@ -40,7 +40,7 @@ The first run recorded 406 module/symbol pairs in ignored backups/V01.07.14/kitk
 
 ## GitHub Actions
 
-The [KitKat workflow](../.github/workflows/kitkat.yml) runs checks on branch pushes. Pushing a new v-prefixed tag or choosing Run workflow starts a full system build. Only a successful tag build creates a public GitHub prerelease. Manual builds upload artifacts without publishing a release.
+The [branch checks](../.github/workflows/checks.yml) run separately on branch pushes. Pushing a new v-prefixed tag or choosing Run workflow in [KitKat build](../.github/workflows/kitkat.yml) runs the same checks followed by a full system build. Only a successful tag build creates a public GitHub prerelease. Manual builds upload artifacts without publishing a release.
 
 The first attempt targets android-4.4.4_r1 on a standard Ubuntu runner. It frees space on the temporary VM, caches selected source objects and builds in an isolated Ubuntu 14.04 container. The container uses OpenJDK 6 with a local adjustment to AOSP's Java vendor check. This toolchain is experimental. Disk space, source availability and legacy compiler compatibility may limit the build.
 

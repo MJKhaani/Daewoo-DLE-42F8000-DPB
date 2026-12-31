@@ -1,7 +1,7 @@
-name: MJK-OS KitKat
+name: MJK-OS KitKat build
+run-name: KitKat build - ${{ github.ref_name }}
 on:
   push:
-    branches: ['**']
     tags: ['v*']
   workflow_dispatch:
 
@@ -13,23 +13,10 @@ env:
 
 jobs:
   check:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Validate product and build scripts
-        run: |
-          bash -n ci/build.sh
-          bash -n ci/run.sh
-          bash -n device/daewoo/sky6369/vendorsetup.sh
-          python3 -m compileall -q tools ci
-          python3 ci/test_package.py
-          ! git ls-files | grep -E '^backups/|\.(img|bin)$' || exit 1
+    uses: ./.github/workflows/checks.yml
 
   build:
     needs: check
-    if: github.event_name == 'workflow_dispatch' || (github.ref_type == 'tag' && !github.event.deleted)
     runs-on: ubuntu-24.04
     timeout-minutes: 345
     steps:
@@ -75,7 +62,7 @@ jobs:
 
   prerelease:
     needs: build
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
     permissions:
       contents: write
     runs-on: ubuntu-24.04

@@ -1,0 +1,24 @@
+name: MJK-OS branch checks
+on:
+  push:
+    branches: ['**']
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate product and build scripts
+        run: |
+          bash -n ci/build.sh
+          bash -n ci/run.sh
+          bash -n device/daewoo/sky6369/vendorsetup.sh
+          python3 -m compileall -q tools ci
+          python3 ci/test_package.py
+          ! git ls-files | grep -E '^backups/|\.(img|bin)$' || exit 1
