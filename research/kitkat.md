@@ -6,15 +6,7 @@ The first upgrade target is AOSP Android 4.4.4 (API 19), using the [sky6369 prod
 
 The first output is an engineering system.img for offline inspection. This product inherits full_base, requests low-RAM mode and uses the stock density of 160. It excludes kernel, recovery and bootloader builds. The product name differs from stock sky_6369 so output stays distinct. The 4096-byte image alignment is provisional.
 
-The following build recipe is untested. Use an isolated Linux build environment with a matching legacy toolchain and a clean Android 4.4.4 source checkout. Record the exact manifest revision and toolchain before compiling. Run from the AOSP root with MJK pointing to this repository. Use a fresh destination.
-
-```bash
-mkdir -p device/daewoo
-cp -R "$MJK/device/daewoo/sky6369" device/daewoo/
-source build/envsetup.sh
-lunch mjk_sky6369-userdebug
-make -j4 systemimage
-```
+Use the workflow or the [incremental Linux recipe](#incremental-builds) below. Both apply the same device configuration, application exclusions and Java compatibility adjustment.
 
 Keep output outside Git. A generic system image is missing the Daewoo init integration, vendor libraries, TV framework changes and verified security policy. Do not flash it.
 
@@ -45,3 +37,25 @@ The [branch checks](../.github/workflows/checks.yml) run separately on branch pu
 The first attempt targets android-4.4.4_r1 on a standard Ubuntu runner. It frees space on the temporary VM, caches selected source objects and builds in an isolated Ubuntu 14.04 container. The container uses OpenJDK 6 with a local adjustment to AOSP's Java vendor check. This toolchain is experimental. Disk space, source availability and legacy compiler compatibility may limit the build.
 
 The job checks raw ext4 format, filesystem consistency, expanded partition fit and checksums. The image bundle includes the resolved source manifest, build information and a scope report. Build logs are a separate Actions artifact. No private backup, device connection or firmware upload is required. A green build does not establish bootability or TV compatibility.
+
+## Incremental builds
+
+### Hosted runners
+
+Run the workflow manually on main once to seed shared caches. A cold run is expected to take longer. [GitHub cache scope](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache) allows a release tag to read default-branch caches. One tag cannot seed another. Caches are evictable, and a successful tag run alone does not refresh the default branch.
+
+- KitKat's bundled ccache stores up to 3 GiB of compressed compiler outputs. The build log reports statistics. Only successful main builds save the large cache. A previous compiler cache for the same Android tag can supply unchanged translation units across product edits.
+- The workflow saves the native ARM WebView shared library after image checks. Reuse requires the exact resolved manifest, package versions, device tree and CI file fingerprint, plus a matching SHA-256 digest and ARM ELF header. On a miss the normal source rule runs. Java, platform support and resource modules retain their source rules. Use only trusted caches. The digest detects accidental corruption, not a malicious producer.
+- Hosted machines start with a fresh output tree. Incremental compilation there uses compiler objects and the selected prebuilt. Linking, packaging and ext4 checks still run. The manual clean option skips both compiler and native library restores.
+- [trim.mk](../device/daewoo/sky6369/trim.mk) filters the resolved product list before dependency expansion. The build checks staged APK names for unexpected reinstalls. It retains the launcher, settings, input methods, calendar provider and media stack.
+
+### Persistent Linux workspace
+
+Use a dedicated absolute directory outside this repository on a case-sensitive filesystem. Install Docker, Git, repo, rsync, flock, e2fsck and Python 3.11+. Run from the repository root.
+
+```bash
+export MJK_STATE="$HOME/mjk-kitkat-work"
+bash ci/incremental.sh
+```
+
+Repeat the command to retain the checkout, Make dependency graph, intermediates and compiler cache across invocations. The script takes a workspace lock and leaves the system image at `$MJK_STATE/aosp/out/target/product/sky6369/system.img`. Use a dedicated clean checkout without local source edits. Inputs that change the fingerprint require a fresh state directory or moving the previous out directory aside. No device access or release publishing occurs.

@@ -17,12 +17,42 @@
 
 MJK-OS explores how to run a newer Android system on the TV's original mainboard while keeping broadcast channels, HDMI input switching, the infrared remote, display controls, audio and standby working.
 
-Our first upgrade target is **[Android 4.4.4 KitKat](research/kitkat.md)**. We reproduced the stock boot and recovery images byte for byte. The next experiment is to build a KitKat system image offline and compare its libraries with the TV software. Android 5.1.1 is the next candidate if KitKat proves stable.
+Our first upgrade target is **[Android 4.4.4 KitKat](research/kitkat.md)**. We reproduced the stock boot and recovery images byte for byte. The first KitKat build reached ext4 validation. Vendor library compatibility and boot testing remain open. Android 5.1.1 is the next candidate if KitKat proves stable.
 
 > [!WARNING]
 > **No flashable ROM is available.** We haven't tested a restore. The upgrade package we examined recreates the partition table and erases user data and TV settings. Even a matching model name and build label don't establish that a package is safe to install.
 
 [GitHub Actions](https://github.com/MJKhaani/Daewoo-DLE-42F8000-DPB/actions/workflows/kitkat.yml) builds an experimental system image on version tags or manual dispatch. [Build details](research/kitkat.md#github-actions)
+
+## 🛠️ Flashing MJK-OS and restoring stock
+
+> [!CAUTION]
+> **Stop before writing to the TV.** The current build target produces an engineering `system.img` for offline inspection. It lacks the TV integration and a tested installer. We have not demonstrated recovery with Android unavailable. Keep a working TV on stock firmware.
+
+### Before either procedure
+
+1. Record the exact model, chassis, physical board revision, customer ID, panel ID and installed software number. Compare them with the [hardware notes](research/hardware-and-firmware.md) and the release's supported variants. The product name alone is insufficient.
+2. Keep two private copies of **this TV's** original backup, including its partition layout, factory settings and calibration data. From the directory containing the **stock** `SHA256SUMS`, run `tr -d '\r' < SHA256SUMS | sha256sum -c -` in Linux or Git Bash to handle Windows line endings. Require all 16 entries to pass. A checksum verifies stored bytes. The TV was running during capture, so filesystem consistency remains unproven.
+3. Establish that the exact board can enter a documented recovery environment independently of the installed Android system. Confirm the recovery environment can read your backup media and identify the correct partitions **without writing**. If this cannot be verified, stop.
+
+### Installing a new ROM
+
+1. Keep the downloaded release separate from the backup. Check the release notes for an explicit flash-ready designation, supported panel and board, installation method and tested rollback instructions.
+2. From the extracted release directory, verify `sha256sum -c SHA256SUMS`. To inspect the engineering image on Linux, use `e2fsck -fn system.img` while it is unmounted. Both checks must pass. Neither demonstrates bootability.
+3. **Current stopping point.** No release meets step 1. Do not rename a raw image to `MstarUpgrade.bin` or `update.zip`, sideload it, or overwrite a mounted partition. When a flash-ready release exists, use only its version-specific installer and partition list.
+4. After a supported installation, check the panel and backlight, remote, audio, HDMI, tuner, standby and cold boot before restoring personal data.
+
+### Restoring the original firmware
+
+- **If the TV still runs stock**, leave it in place. A factory reset clears settings and user data. It cannot reinstall a replaced system partition.
+- **If only the system partition was changed**, the recovery candidate is the original 600 MiB `system.img` from that same TV. The [stock recovery map](research/live-device.md) identifies system as p4. Confirm the live layout and use a tested recovery tool with the target unmounted. Verify the restored bytes against the original digest before booting. A system-only restore cannot reverse changes to boot, recovery or the partition table.
+- **If Android cannot boot or the layout changed**, preserve the backups and obtain the board- and panel-specific service recovery procedure. Supply the exact identifiers and the list of changed partitions to the service technician. The [local MStar upgrade package](research/firmware-acquisition.md) has a different software revision, recreates partitions and erases settings. It is not a verified rollback image. Never substitute another unit's boot or calibration data.
+
+The stock recovery binary contains an ADB update menu string. We have not verified its entry sequence, accepted update format or signature requirements. No generic fastboot or USB button sequence has been validated.
+
+## ⚡ Faster KitKat builds
+
+After changing the Android source revision or build configuration, run **KitKat build → Run workflow → main** once to populate the shared compiler and native WebView caches. Select **clean** for an independent rebuild from source. This manual run does not publish a release. Subsequent tags can read the default branch's caches. See [cache behavior and persistent Linux builds](research/kitkat.md#incremental-builds).
 
 ## 🔬 What we found
 

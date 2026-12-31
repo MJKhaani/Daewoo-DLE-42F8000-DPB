@@ -10,4 +10,9 @@ sed -i '/^ifneq (.*java -version.*grep -i openjdk/,/^endif$/d; /^java_version :=
 source build/envsetup.sh || exit 1
 lunch mjk_sky6369-userdebug || exit 1
 test "$TARGET_PRODUCT" = mjk_sky6369
+export USE_CCACHE=1 CCACHE_DIR=/ccache CCACHE_COMPRESS=1
+cc=prebuilts/misc/linux-x86/ccache/ccache
+"$cc" -M 3G
+"$cc" -z
+trap '"$cc" -s' EXIT
 make -j4 systemimage

@@ -4,6 +4,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      clean:
+        description: Ignore previous compilation caches and refresh from source
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,15 +44,51 @@ jobs:
             ${{ runner.temp }}/aosp/.repo/project-objects/platform/external/chromium_org.git
             ${{ runner.temp }}/aosp/.repo/project-objects/platform/frameworks/base.git
           key: aosp-shallow-v1-${{ env.ANDROID_TAG }}
-      - name: Sync sources and build system image
-        run: bash ci/run.sh 2>&1 | tee "$RUNNER_TEMP/build.log"
+      - name: Sync pinned sources and identify build inputs
+        id: inputs
         shell: bash
+        run: |
+          bash ci/sync.sh 2>&1 | tee "$RUNNER_TEMP/build.log"
+          echo "key=$(python3 ci/native_cache.py key)" >> "$GITHUB_OUTPUT"
+      - name: Restore compiler objects
+        if: ${{ !inputs.clean }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: cc-v1-${{ env.ANDROID_TAG }}-${{ steps.inputs.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            cc-v1-${{ env.ANDROID_TAG }}-${{ steps.inputs.outputs.key }}-
+            cc-v1-${{ env.ANDROID_TAG }}-
+      - name: Restore matching native WebView
+        if: ${{ !inputs.clean }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/webview
+          key: webview-v1-${{ steps.inputs.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: webview-v1-${{ steps.inputs.outputs.key }}-
+      - name: Build system image
+        shell: bash
+        run: bash ci/run.sh "${{ steps.inputs.outputs.key }}" 2>&1 | tee -a "$RUNNER_TEMP/build.log"
       - name: Repair safe ext4 inconsistencies and verify generated system image
         run: bash ci/check_ext4.sh
       - name: Package verified image
         run: |
           python3 ci/package_image.py
           (cd "$RUNNER_TEMP/results" && sha256sum -c SHA256SUMS)
+      - name: Stage verified native WebView for later builds
+        run: python3 ci/native_cache.py save "${{ steps.inputs.outputs.key }}"
+      - name: Persist native WebView
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+        with:
+          path: ${{ runner.temp }}/webview
+          key: webview-v1-${{ steps.inputs.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Persist compiler objects on the default branch
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: cc-v1-${{ env.ANDROID_TAG }}-${{ steps.inputs.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
