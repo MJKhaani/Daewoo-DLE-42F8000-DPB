@@ -10,6 +10,7 @@
 - [Debugging and acquisition log](debugging.md): local shell, ADB, USB, engineering menu and file-export results.
 - [Source and firmware references](sources.md): related GPL trees, MStar Edison references, stock firmware and other devices.
 - [Firmware acquisition and SkyFactory](firmware-acquisition.md): exact archive link, activity discovery and offline extraction.
+- [Factory menu access and network ADB](factory-menu-access.md): verified command, factory switch and running TCP listener.
 - [SkyFactory APK analysis](skyfactory-analysis.md): verified activity, required StartScene extra, probable crash cause and vendor menu dependencies.
 - [Porting roadmap](roadmap.md): safety gates and next steps.
 
@@ -27,9 +28,9 @@
 | Native settings | Accessible through a local terminal with explicit user 0 |
 | Local shell | Working as unprivileged app UID |
 | Root from application | Denied by stock su |
-| Network ADB | No active listener observed |
+| Network ADB | TCP 5555 listening after factory switch; host connection not yet verified |
 | USB gadget | Android USB class absent in running sysfs |
-| Factory application | APK acquired and inspected; verified activity and launch extra; run-time test pending |
+| Factory application | APK inspected; factory menu and Adbd Enable switch confirmed on device |
 | Stock recovery package | Exact-model archive link located, not downloaded or verified |
 | Related kernel / bootloader source | Edison source leads identified; exact board compatibility unverified |
 | Original deleted GitHub repo | Not recovered |
