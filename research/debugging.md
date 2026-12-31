@@ -16,7 +16,7 @@ am start --user 0 -a android.settings.DEVICE_INFO_SETTINGS
 
 Native Android Settings and About phone were demonstrated; activity availability for the last two commands individually was not independently verified. USB debugging was already checked in native Settings. No network-debugging toggle was shown.
 
-## ADB and USB observations
+## ADB and USB observations before factory switch
 
 | Check | Observed result |
 | --- | --- |
@@ -32,7 +32,7 @@ Native Android Settings and About phone were demonstrated; activity availability
 | ps \| grep adb | No match |
 | netstat -lnt | No TCP 5555 listener shown |
 | ls /sys/class/android_usb | No such file or directory |
-| ls -l /sbin/adbd | Permission denied, so existence not established |
+| ls -l /sbin/adbd | Permission denied initially; later confirmed by process listing |
 | ls -l /system/bin/adbd and /system/xbin/adbd | No such file or directory |
 | setprop service.adb.tcp.port 5555 | No visible error, but property unchanged |
 | stop adbd / start adbd | No effect observed as unprivileged app |
@@ -48,7 +48,7 @@ If a documented USB peripheral/debug interface exists, the standard initial USB 
 
 ## Engineering menu
 
-A related Skyworth 47E800A reportedly has a separate ADB Enable factory setting (4PDA AIWA discussion). Candidate sequences documented for related devices, not verified on this exact remote: ATV then MENU then 2580; ATV then SOURCE then 3195 or 2580; OEM System Info then up/up/down/down/left/right/left/right. The owner notes ATV channel numbers max out at 999; 2580 is a menu sequence, not a channel. No successful factory menu launch has been demonstrated. Do not alter panel or calibration values.
+A related Skyworth 47E800A reportedly has a separate ADB Enable factory setting (4PDA AIWA discussion). Candidate sequences documented for related devices, not verified on this exact remote: ATV then MENU then 2580; ATV then SOURCE then 3195 or 2580; OEM System Info then up/up/down/down/left/right/left/right. The owner notes ATV channel numbers max out at 999; 2580 is a menu sequence, not a channel. These remote sequences remain unverified; the terminal method is now confirmed (see below). Do not alter panel or calibration values.
 
 Observed application:
 - APK: /system/app/SkyFactory.apk
@@ -60,7 +60,7 @@ Launch attempts:
 - am start --user 0 com.tv.factorymenu: unable to resolve MAIN/LAUNCHER.
 - dumpsys package com.tv.factorymenu: permission denied (android.permission.DUMP).
 
-Next: acquire APK and matching ODEX if present, inspect manifest and code offline for authorized engineering menu entry points. No guessed activity names or modifications have been validated.
+The APK was subsequently acquired and analyzed; see [SkyFactory analysis](skyfactory-analysis.md). The confirmed launch and ADB activation are in the [factory menu guide](factory-menu-access.md).
 
 ## New evidence: storage permission barrier (2026-12-31)
 
@@ -75,3 +75,7 @@ Recommended next:
 6. Collect getprop, /system/build.prop, /default.prop, /proc/cpuinfo, /proc/meminfo, /proc/cmdline, /proc/partitions, /proc/version, mount, df, /system/lib/hw listing, /system/lib/egl listing, pm list packages -f, and /proc/config.gz if readable. If files cannot be exported, photograph the CPU, memory, partition and boot-argument outputs individually. Sanitize serial/MAC/IP or account information before publication.
 
 No rooting tool, factory reset, flashing, remount or bootloader edit has been performed in this research.
+
+## Network ADB activation — confirmed 2026-12-31
+
+The owner opened the factory menu with `am start --user 0 -a skyworth.factory.intent.action.MainmenuActivity --es StartScene Factory` and enabled Other Setting > Adbd Enable. Subsequent screenshot confirms `init.svc.adbd=running`, `/sbin/adbd` running as shell, and `0.0.0.0:5555 LISTEN`. Both ADB TCP port properties remain empty. This supersedes the earlier negative ADB observations. Host connection, authentication, root access and reboot persistence have not yet been verified. Next: `adb connect TV_IP:5555`, `adb devices`, `adb shell id` from a trusted isolated LAN. See [step-by-step guide](factory-menu-access.md).
