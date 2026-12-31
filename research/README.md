@@ -28,17 +28,17 @@
 | Native settings | Accessible through a local terminal with explicit user 0 |
 | Local shell | Working as unprivileged app UID |
 | Root from application | Denied by stock su |
-| Network ADB | TCP 5555 listening after factory switch; host connection not yet verified |
+| Network ADB | TCP 5555 listening after factory switch; host verified, shell UID 2000 and stock su UID 0 |
 | USB gadget | Android USB class absent in running sysfs |
 | Factory application | APK inspected; factory menu and Adbd Enable switch confirmed on device |
 | Stock recovery package | Exact-model archive link located, not downloaded or verified |
 | Related kernel / bootloader source | Edison source leads identified; exact board compatibility unverified |
 | Original deleted GitHub repo | Not recovered |
-| Full backup | Not yet acquired |
+| [Backup and live diagnostics](live-device.md) | Boot and recovery saved privately, full backup pending |
 | Custom ROM | Not built or flashed |
 
 ## Evidence policy
 
-Direct observations from the user's screenshots are distinguished from external reports and hypotheses. The related Kogan source tree is not a verified replacement firmware. No claim of ROM compatibility or of successfully rooting the device is made.
+Direct observations from the user's screenshots are distinguished from external reports and hypotheses. The related Kogan source tree is not a verified replacement firmware. No claim of ROM compatibility or of installing persistent root is made.
 
 The repository is public: raw photographs, serial numbers, personal network addresses, credentials, DRM keys, user data and proprietary firmware binaries are intentionally excluded. Only research notes, sanitized observations and links are stored here.

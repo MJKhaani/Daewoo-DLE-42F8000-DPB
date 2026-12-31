@@ -12,7 +12,9 @@ Goal: a native television-oriented Android system on the stock Daewoo hardware, 
 - [ ] Collect full hardware diagnostics and obtain original vendor firmware offline.
 - [ ] Verify SoC, RAM, eMMC, partition map, device drivers and display settings.
 - [x] Confirm factory-menu entry and enable network ADB listener.
-- [ ] Verify host ADB connection, shell privileges and documented recovery interface.
+- [x] Verify host ADB and stock su privileges. See [live diagnostics](live-device.md).
+- [x] Capture kernel configuration and verify duplicate boot and recovery reads.
+- [ ] Verify recovery entry and restore procedure independently of Android.
 - [ ] Locate exact source/BSP and original removed repository if possible.
 - [ ] Acquire and hash known-good firmware with exact customer and panel identifiers; validate packaging and recovery method.
 - [ ] Back up boot, recovery, system, bootloader, partition tables, factory/calibration and other essential partitions via verified read-only method. Preserve private data and device-specific keys locally; never publish them.

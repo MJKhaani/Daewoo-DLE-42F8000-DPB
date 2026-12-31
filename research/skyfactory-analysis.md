@@ -23,7 +23,7 @@ Earlier bare package launch did not resolve despite a launcher filter in the cop
 
 ## Probable crash cause and corrected launch
 
-In SkyFactoryActivity.initScenes(), DEX instruction offsets 0x000c–0x001c show getIntent(), getStringExtra("StartScene"), then String.equals on the returned extra, not on the constant string. If StartScene is absent and execution reaches that code, it dereferences null. No device crash stack has been supplied; missing extra is a strongly supported candidate, not a proven runtime diagnosis. The same routine recognizes "Factory" (scene 0), "Auto ADC" (1) and "White Balance" (2); only open the normal factory screen, not calibration routines.
+In SkyFactoryActivity.initScenes(), DEX instruction offsets 0x000câ€“0x001c show getIntent(), getStringExtra("StartScene"), then String.equals on the returned extra, not on the constant string. If StartScene is absent and execution reaches that code, it dereferences null. No device crash stack has been supplied; missing extra is a strongly supported candidate, not a proven runtime diagnosis. The same routine recognizes "Factory" (scene 0), "Auto ADC" (1) and "White Balance" (2); only open the normal factory screen, not calibration routines.
 
 Candidate commands (the second is now confirmed on the television):
 
@@ -56,7 +56,7 @@ The manifest's singleTask mode means exit an existing screen before subsequent l
 - Read-only acquisition requests: ls -l /skydir, ls -l /skydir/menu, cat /skydir/general_config.xml, ls /system/app | grep -i standard, pm list packages -f | grep -i standard. Export matching StandardServices APK and vendor menu XML if readable. Avoid copying personal data.
 - No firmware modification was performed; the factory ADB switch has now been enabled. Do not alter panel, calibration, ADC, white balance, factory reset or unrelated settings. Network listener is now confirmed; host connection and root remain unverified.
 
-## Other Setting submenu — confirmed 2026-12-31
+## Other Setting submenu â€” confirmed 2026-12-31
 
 Owner photograph confirms the following relevant factory settings:
 
@@ -79,4 +79,4 @@ FAC232 and Print into USB behavior are not yet verified. Do not change UART or w
 
 ## ADB activation result
 
-Owner screenshot confirms `getprop init.svc.adbd` returns `running`, `ps | grep adbd` lists `/sbin/adbd` under user `shell`, and `netstat -lnt` shows `0.0.0.0:5555 LISTEN`. The two TCP port properties remain empty. The manufacturer switch is effective on this firmware; host connection and root are not yet confirmed. See [factory-menu-access.md](factory-menu-access.md) for the reproducible procedure.
+Owner screenshot confirms `getprop init.svc.adbd` returns `running`, `ps | grep adbd` lists `/sbin/adbd` under user `shell`, and `netstat -lnt` shows `0.0.0.0:5555 LISTEN`. The two TCP port properties remain empty. The manufacturer switch is effective on this firmware; [host connection and stock su](live-device.md) were subsequently confirmed. See [factory-menu-access.md](factory-menu-access.md) for the reproducible procedure.

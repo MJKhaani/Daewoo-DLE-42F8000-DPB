@@ -76,6 +76,6 @@ Recommended next:
 
 No rooting tool, factory reset, flashing, remount or bootloader edit has been performed in this research.
 
-## Network ADB activation — confirmed 2026-12-31
+## Network ADB activation â€” confirmed 2026-12-31
 
-The owner opened the factory menu with `am start --user 0 -a skyworth.factory.intent.action.MainmenuActivity --es StartScene Factory` and enabled Other Setting > Adbd Enable. Subsequent screenshot confirms `init.svc.adbd=running`, `/sbin/adbd` running as shell, and `0.0.0.0:5555 LISTEN`. Both ADB TCP port properties remain empty. This supersedes the earlier negative ADB observations. Host connection, authentication, root access and reboot persistence have not yet been verified. Next: `adb connect TV_IP:5555`, `adb devices`, `adb shell id` from a trusted isolated LAN. See [step-by-step guide](factory-menu-access.md).
+The owner opened the factory menu with `am start --user 0 -a skyworth.factory.intent.action.MainmenuActivity --es StartScene Factory` and enabled Other Setting > Adbd Enable. Subsequent screenshot confirms `init.svc.adbd=running`, `/sbin/adbd` running as shell, and `0.0.0.0:5555 LISTEN`. Both ADB TCP port properties remain empty. This supersedes the earlier negative ADB observations. Subsequent [host diagnostics](live-device.md) confirmed shell and root access. Authentication and reboot persistence remain untested. See [step-by-step guide](factory-menu-access.md).
