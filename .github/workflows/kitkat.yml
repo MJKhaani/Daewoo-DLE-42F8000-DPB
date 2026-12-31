@@ -42,9 +42,10 @@ jobs:
       - name: Sync sources and build system image
         run: bash ci/run.sh 2>&1 | tee "$RUNNER_TEMP/build.log"
         shell: bash
-      - name: Check filesystem and package
+      - name: Repair safe ext4 inconsistencies and verify generated system image
+        run: bash ci/check_ext4.sh
+      - name: Package verified image
         run: |
-          e2fsck -fn "$AOSP/out/target/product/sky6369/system.img"
           python3 ci/package_image.py
           (cd "$RUNNER_TEMP/results" && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4

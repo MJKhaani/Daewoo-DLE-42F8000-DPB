@@ -18,6 +18,7 @@ jobs:
         run: |
           bash -n ci/build.sh
           bash -n ci/run.sh
+          bash -n ci/check_ext4.sh
           bash -n device/daewoo/sky6369/vendorsetup.sh
           python3 -m compileall -q tools ci
           python3 ci/test_package.py
