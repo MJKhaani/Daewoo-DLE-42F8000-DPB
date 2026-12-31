@@ -6,6 +6,7 @@
 
 ## Research index
 
+- [Offline firmware comparison](offline-comparison.md) covers software revisions, kernel configuration, TV startup and panel defaults.
 - [Hardware and stock firmware](hardware-and-firmware.md): device identifiers, observed properties and confidence levels.
 - [Debugging and acquisition log](debugging.md): local shell, ADB, USB, engineering menu and file-export results.
 - [Source and firmware references](sources.md): related GPL trees, MStar Edison references, stock firmware and other devices.
@@ -41,4 +42,4 @@
 
 Direct observations from the user's screenshots are distinguished from external reports and hypotheses. The related Kogan source tree is not a verified replacement firmware. No claim of ROM compatibility or of installing persistent root is made.
 
-The repository is public: raw photographs, serial numbers, personal network addresses, credentials, DRM keys, user data and proprietary firmware binaries are intentionally excluded. Only research notes, sanitized observations and links are stored here.
+The repository is public: raw photographs, serial numbers, personal network addresses, credentials, DRM keys, user data and proprietary firmware binaries are intentionally excluded. The public tree contains research notes, sanitized observations, links and offline analysis tools.

@@ -4,6 +4,7 @@ Goal: a native television-oriented Android system on the stock Daewoo hardware, 
 
 ## Research and prerequisites
 
+- [x] Compare embedded kernel configurations and identify [stock component differences](offline-comparison.md).
 - [x] Identify retail model, OEM, chassis and software platform.
 - [x] Establish unprivileged shell and access native Android settings.
 - [x] Locate relevant Edison kernel and bootloader source leads.
