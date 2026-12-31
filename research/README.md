@@ -1,0 +1,41 @@
+# Daewoo DLE-42F8000-DPB: firmware research
+
+**Project:** MJK-OS  
+**Last updated:** 2026-12-31  
+**Goal:** Investigate a native AOSP/Android TV port for the existing mainboard while preserving broadcast TV, HDMI, remote, panel, audio and recovery functionality.
+
+## Research index
+
+- [Hardware and stock firmware](hardware-and-firmware.md): device identifiers, observed properties and confidence levels.
+- [Debugging and acquisition log](debugging.md): local shell, ADB, USB, engineering menu and file-export results.
+- [Source and firmware references](sources.md): related GPL trees, MStar Edison references, stock firmware and other devices.
+- [Porting roadmap](roadmap.md): safety gates and next steps.
+
+## Current state
+
+| Area | Status |
+| --- | --- |
+| Device identification | Confirmed from rear label |
+| OEM and platform | Skyworth / MStar Edison confirmed by build properties |
+| Chassis | 5M96T confirmed |
+| Mainboard PCB | 5800-A5M96T-0P10 reported by a third-party firmware catalogue; not physically verified |
+| Exact silicon | MSD6A901 candidate, not independently confirmed |
+| Existing OS | AOSP Android 4.2.1, API 17, userdebug |
+| Kernel | Linux 3.1.10 |
+| Native settings | Accessible through a local terminal with explicit user 0 |
+| Local shell | Working as unprivileged app UID |
+| Root from application | Denied by stock su |
+| Network ADB | No active listener observed |
+| USB gadget | Android USB class absent in running sysfs |
+| Factory application | SkyFactory.apk; com.tv.factorymenu |
+| Stock recovery package | Third-party listing located, not downloaded or verified |
+| Related kernel / bootloader source | Edison source leads identified; exact board compatibility unverified |
+| Original deleted GitHub repo | Not recovered |
+| Full backup | Not yet acquired |
+| Custom ROM | Not built or flashed |
+
+## Evidence policy
+
+Direct observations from the user's screenshots are distinguished from external reports and hypotheses. The related Kogan source tree is not a verified replacement firmware. No claim of ROM compatibility or of successfully rooting the device is made.
+
+The repository is public: raw photographs, serial numbers, personal network addresses, credentials, DRM keys, user data and proprietary firmware binaries are intentionally excluded. Only research notes, sanitized observations and links are stored here.
