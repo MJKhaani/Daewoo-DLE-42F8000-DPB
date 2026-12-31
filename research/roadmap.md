@@ -1,6 +1,6 @@
 # Native Android TV port roadmap
 
-Goal: a native television-oriented Android system on the stock Daewoo hardware, not merely a launcher installed on Jelly Bean and not a generic TV box ROM. No Android version or bootloader replacement has been committed to.
+Goal: a native television-oriented Android system on the stock Daewoo hardware, not merely a launcher installed on Jelly Bean and not a generic TV box ROM. Start with [Android 4.4.4](kitkat.md) and preserve the existing bootloader.
 
 ## Research and prerequisites
 
@@ -14,6 +14,7 @@ Goal: a native television-oriented Android system on the stock Daewoo hardware, 
 - [ ] Verify SoC, RAM, eMMC, partition map, device drivers and display settings.
 - [x] Confirm factory-menu entry and enable network ADB listener.
 - [x] Verify host ADB and stock su privileges. See [live diagnostics](live-device.md).
+- [x] [Reconstruct stock boot and recovery](offline-comparison.md#stock-image-reconstruction) and verify byte equality.
 - [x] Capture kernel configuration and verify duplicate boot and recovery reads.
 - [ ] Verify recovery entry and restore procedure independently of Android.
 - [ ] Locate exact source/BSP and original removed repository if possible.
@@ -26,7 +27,7 @@ Goal: a native television-oriented Android system on the stock Daewoo hardware, 
 
 1. **Reproducible vendor baseline:** compare kernel version, board support and config with the original boot/kernel, identify required toolchain (related Kogan source uses arm-eabi-4.6), and build a baseline without flashing it. Inventory license obligations and proprietary components.
 2. **Firmware format:** determine boot image versus vendor uImage/MStar package, partition sizes and required signatures, verified recovery entry points and rollback. Preserve existing bootloader unless replacement is genuinely necessary and validated.
-3. **AOSP integration:** evaluate framework compatibility with Linux 3.1.10, GPU/OpenGL ES 2.0, media codecs, available RAM/storage and vendor HAL ABI. A board-specific Android 5.0/5.1 TV-style target is a tentative first candidate, not a promise. Android 6/7 or later require additional investigation; modern Android may be impractical on this hardware. No GSI or generic ROM should be assumed compatible.
+3. **AOSP integration:** evaluate framework compatibility with Linux 3.1.10, GPU/OpenGL ES 2.0, media codecs, available RAM/storage and vendor HAL ABI. Evaluate Android 5.1.1 after KitKat passes the hardware tests. Android 6/7 or later require additional investigation; modern Android may be impractical on this hardware. No GSI or generic ROM should be assumed compatible.
 4. **Hardware functionality:** preserve panel timing and backlight, hardware graphics and video decode, analog/digital tuner and channel management, HDMI/CEC, input switching, IR remote and keyboard/gamepad, audio, SPDIF where fitted, Wi-Fi/Ethernet, USB and standby. Distinguish panel-specific config and factory calibration from generic board support.
 5. **Validation:** test boot, recovery and rollback, then display, remote, connectivity, tuner/HDMI, audio/video, suspend and long-running stability. Prefer non-destructive boot/test mechanisms when proven available.
 6. **Distribution:** only distributable source and instructions; obtain appropriate permissions for vendor binaries. AOSP TV interface is distinct from Google-certified Android TV/Google TV, Play services and Widevine/Netflix certification; no certification or current streaming support guaranteed.

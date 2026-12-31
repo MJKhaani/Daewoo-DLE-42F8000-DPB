@@ -1,0 +1,1 @@
+add_lunch_combo mjk_sky6369-userdebug

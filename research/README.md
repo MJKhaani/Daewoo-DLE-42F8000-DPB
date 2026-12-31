@@ -6,6 +6,7 @@
 
 ## Research index
 
+- [KitKat bring-up](kitkat.md) covers the initial build target and vendor integration checks.
 - [Offline firmware comparison](offline-comparison.md) covers software revisions, kernel configuration, TV startup and panel defaults.
 - [Hardware and stock firmware](hardware-and-firmware.md): device identifiers, observed properties and confidence levels.
 - [Debugging and acquisition log](debugging.md): local shell, ADB, USB, engineering menu and file-export results.

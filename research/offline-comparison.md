@@ -38,3 +38,30 @@ The two 2 MiB hardware boot dumps are identical to each other and to the first 2
 Run `python -B tools/compare_stock.py` from the repository root with Python 3.11+ and 7-Zip on PATH. Keep the original backup directory and one [matching upgrade package](firmware-acquisition.md) under ignored backups/. Allow 660 MiB for temporary filesystem images. The script checks the package hash, compares boot and recovery, and reads selected files from system and tvservice. It never executes package commands or extracted binaries. The local report is backups/offline-comparison.txt.
 
 The startup and panel notes also use manual inspection of init.edison.rc and the INI paths above. Use `7z x -so backups/V01.07.14/tvservice.img config/sys.ini` and repeat with the referenced paths. This is a sampled comparison. No userdata analysis, flash, boot test or restore test was performed.
+
+## Stock image reconstruction
+
+The [offline reconstruction tool](../tools/rebuild_stock.py) reproduced both complete V01.07.14 partitions byte for byte. The saved outputs also passed an independent SHA-256 check against the private backup manifest.
+
+| Partition | Compressed ramdisk | Header plus payload | Full partition |
+|---|---:|---:|---:|
+| boot | 185,265 bytes | 3,793,365 bytes | 4 MiB |
+| recovery | 2,868,565 bytes | 6,476,665 bytes | 8 MiB |
+
+The tool reserializes newc records with the original metadata, ordering and file contents. Both archives match with four-byte record alignment and final padding to 256 bytes. Classic zlib level 6 with a zero-time Unix gzip header reproduces both streams. Python 3.14 with zlib-ng and local GNU gzip produced different compressed bytes in testing.
+
+Run from the repository root with the original backup directory and SHA256SUMS present. The default command verifies in memory.
+
+```sh
+python -B tools/rebuild_stock.py
+```
+
+If the compressor differs, supply a trusted local classic zlib shared library. This PowerShell example uses the tested Scoop installation of Git for Windows.
+
+```powershell
+python -B tools/rebuild_stock.py --zlib "$HOME/scoop/apps/git/current/mingw64/bin/zlib1.dll"
+```
+
+Append `--save` to create a new ignored `backups/stock-roundtrip/` directory. Existing output directories are refused.
+
+The tool rebuilds the multi-image length table and both U-Boot CRCs. It reuses the original kernel binary, header metadata and all bytes beyond the declared payload. This checks stock packaging only. Kernel compilation, modified payload acceptance, the outer upgrade package and actual recovery remain untested.

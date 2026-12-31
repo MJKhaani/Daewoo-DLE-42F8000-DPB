@@ -4,7 +4,7 @@
 
 **Custom Android firmware research for the Daewoo DLE-42F8000-DPB**
 
-![Stage](https://img.shields.io/badge/stage-offline_analysis-0969da)
+![Stage](https://img.shields.io/badge/target-Android_4.4.4-0969da)
 ![Platform](https://img.shields.io/badge/platform-MStar_Edison-7957d5)
 ![Stock Android](https://img.shields.io/badge/stock_Android-4.2.1-238636)
 ![Kernel](https://img.shields.io/badge/Linux-3.1.10-475569)
@@ -17,10 +17,12 @@
 
 MJK-OS explores how to run a newer Android system on the TV's original mainboard while keeping broadcast channels, HDMI input switching, the infrared remote, display controls, audio and standby working.
 
-Our first milestone is to rebuild the **stock firmware layout offline** and compare it with the TV's original images. That gives us a way to check our build tools before changing Android. We haven't chosen a target Android version yet.
+Our first upgrade target is **[Android 4.4.4 KitKat](research/kitkat.md)**. We reproduced the stock boot and recovery images byte for byte. The next experiment is to build a KitKat system image offline and compare its libraries with the TV software. Android 5.1.1 is the next candidate if KitKat proves stable.
 
 > [!WARNING]
 > **No flashable ROM is available.** We haven't tested a restore. The upgrade package we examined recreates the partition table and erases user data and TV settings. Even a matching model name and build label don't establish that a package is safe to install.
+
+[GitHub Actions](https://github.com/MJKhaani/Daewoo-DLE-42F8000-DPB/actions/workflows/kitkat.yml) builds an experimental system image on version tags or manual dispatch. [Build details](research/kitkat.md#github-actions)
 
 ## 🔬 What we found
 
@@ -107,6 +109,6 @@ Raw images, proprietary firmware, credentials and personal data stay out of Git.
 ## 🚧 Next milestones
 
 - [ ] Compare candidate Edison kernel sources with the verified kernel configuration.
-- [ ] Repack stock boot and recovery images offline and compare the resulting payloads and headers.
+- [x] [Repack stock boot and recovery offline](research/offline-comparison.md#stock-image-reconstruction) and verify exact equality.
 - [ ] Locate calibration data and verify a recovery path independent of Android before any flash test.
 - [ ] Test the TV interfaces against a candidate Android framework and document compatibility.

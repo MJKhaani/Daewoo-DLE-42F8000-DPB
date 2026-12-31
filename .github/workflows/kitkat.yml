@@ -1,0 +1,93 @@
+name: MJK-OS KitKat
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_TAG: android-4.4.4_r1
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate product and build scripts
+        run: |
+          bash -n ci/build.sh
+          bash -n ci/run.sh
+          bash -n device/daewoo/sky6369/vendorsetup.sh
+          python3 -m compileall -q tools ci
+          python3 ci/test_package.py
+          ! git ls-files | grep -E '^backups/|\.(img|bin)$' || exit 1
+
+  build:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' || (github.ref_type == 'tag' && !github.event.deleted)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare temporary hosted runner
+        run: |
+          echo "AOSP=$RUNNER_TEMP/aosp" >> "$GITHUB_ENV"
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          curl -fsSL --retry 3 'https://gerrit.googlesource.com/git-repo/+/refs/tags/v2.54/repo?format=TEXT' | base64 -d > "$RUNNER_TEMP/repo"
+          echo "6cba294d6218bbd4a1500598207b3979c752c7a122aef9429e4d7fef688833b5  $RUNNER_TEMP/repo" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/repo"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          df -h "$RUNNER_TEMP"
+      - name: Cache selected AOSP source objects
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/aosp/.repo/project-objects/platform/external/chromium_org.git
+            ${{ runner.temp }}/aosp/.repo/project-objects/platform/frameworks/base.git
+          key: aosp-shallow-v1-${{ env.ANDROID_TAG }}
+      - name: Sync sources and build system image
+        run: bash ci/run.sh 2>&1 | tee "$RUNNER_TEMP/build.log"
+        shell: bash
+      - name: Check filesystem and package
+        run: |
+          e2fsck -fn "$AOSP/out/target/product/sky6369/system.img"
+          python3 ci/package_image.py
+          (cd "$RUNNER_TEMP/results" && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: ${{ runner.temp }}/build.log
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kitkat-system
+          path: ${{ runner.temp }}/results/
+          if-no-files-found: error
+          retention-days: 14
+
+  prerelease:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kitkat-system
+          path: results
+      - name: Publish experimental system image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" results/* --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --prerelease --title "MJK-OS $GITHUB_REF_NAME" \
+            --notes "Android 4.4.4 system-only engineering build. Missing TV integration. Do not flash."
