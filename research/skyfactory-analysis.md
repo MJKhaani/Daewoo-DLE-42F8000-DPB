@@ -25,12 +25,23 @@ Earlier bare package launch did not resolve despite a launcher filter in the cop
 
 In SkyFactoryActivity.initScenes(), DEX instruction offsets 0x000c–0x001c show getIntent(), getStringExtra("StartScene"), then String.equals on the returned extra, not on the constant string. If StartScene is absent and execution reaches that code, it dereferences null. No device crash stack has been supplied; missing extra is a strongly supported candidate, not a proven runtime diagnosis. The same routine recognizes "Factory" (scene 0), "Auto ADC" (1) and "White Balance" (2); only open the normal factory screen, not calibration routines.
 
-Test on TV (not executed by researcher):
+Candidate commands (the second is now confirmed on the television):
 
 ```sh
 am start --user 0 -n com.tv.factorymenu/com.skyworth.factorymenu.SkyFactoryActivity --es StartScene Factory
 am start --user 0 -a skyworth.factory.intent.action.MainmenuActivity --es StartScene Factory
 ```
+
+**Confirmed by owner on 2026-12-31:** the action-based command successfully opened the transparent factory-menu overlay. The explicit-component command was also attempted but is not independently confirmed working. This validates the vendor action and StartScene combination; the original crash's exact exception remains unverified.
+
+The initial menu shows ADC, White Balance, Not Standard, No Linear, Over Scan, SSC, Other Setting, Version Information, PEQ, Dream Panel Parameter, and Burning mode. The version footer reports:
+
+- Software Ver: 5M96T-V1.0.10-SVN:JB:3552_App:3557
+- Build time: 2015/02/25 06:21:07 (as displayed, timezone not specified)
+- Software release number: 5M96T002S001110
+- Panel: H1L01 LED (factory menu label; distinct from the build.prop panel identifier)
+
+Next: inspect Other Setting and Version Information using navigation only. Do not modify calibration, panel parameters, Burning mode, or reset options. No ADB option is visible at the top level and no ADB connection or ROM dump is confirmed.
 
 The manifest's singleTask mode means exit an existing screen before subsequent launch attempts. If it crashes with the correct extra, inspect AndroidRuntime logcat if readable; Android 4.2 may restrict other processes' logs. A crash may also occur if a vendor service or its menu configuration is unavailable/returns an empty list.
 
