@@ -9,6 +9,7 @@
 - [Hardware and stock firmware](hardware-and-firmware.md): device identifiers, observed properties and confidence levels.
 - [Debugging and acquisition log](debugging.md): local shell, ADB, USB, engineering menu and file-export results.
 - [Source and firmware references](sources.md): related GPL trees, MStar Edison references, stock firmware and other devices.
+- [Firmware acquisition and SkyFactory](firmware-acquisition.md): exact archive link, activity discovery and offline extraction.
 - [Porting roadmap](roadmap.md): safety gates and next steps.
 
 ## Current state
@@ -28,7 +29,7 @@
 | Network ADB | No active listener observed |
 | USB gadget | Android USB class absent in running sysfs |
 | Factory application | SkyFactory.apk; com.tv.factorymenu |
-| Stock recovery package | Third-party listing located, not downloaded or verified |
+| Stock recovery package | Exact-model archive link located, not downloaded or verified |
 | Related kernel / bootloader source | Edison source leads identified; exact board compatibility unverified |
 | Original deleted GitHub repo | Not recovered |
 | Full backup | Not yet acquired |
