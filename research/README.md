@@ -6,6 +6,8 @@
 
 ## Research index
 
+- [Open-source app choices](open-source-apps.md) covers KitKat versions, licensing and the optional local test profile.
+- [TV apps and remote navigation](tv-apps.md) compares the alpha.4 inventory with the features needed for daily TV use.
 - [KitKat bring-up](kitkat.md) covers the initial build target and vendor integration checks.
 - [Offline firmware comparison](offline-comparison.md) covers software revisions, kernel configuration, TV startup and panel defaults.
 - [Hardware and stock firmware](hardware-and-firmware.md): device identifiers, observed properties and confidence levels.
@@ -37,7 +39,7 @@
 | Related kernel / bootloader source | Edison source leads identified; exact board compatibility unverified |
 | Original deleted GitHub repo | Not recovered |
 | [Backup and live diagnostics](live-device.md) | All exposed eMMC regions captured privately, live consistency and restoration unverified |
-| Custom ROM | Not built or flashed |
+| Custom ROM | KitKat alpha.4 system image built and published. No device flash or runtime verification. |
 
 ## Evidence policy
 

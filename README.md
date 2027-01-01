@@ -9,7 +9,7 @@
 ![Stock Android](https://img.shields.io/badge/stock_Android-4.2.1-238636)
 ![Kernel](https://img.shields.io/badge/Linux-3.1.10-475569)
 
-[Research index](research/README.md) · [Firmware comparison](research/offline-comparison.md) · [Roadmap](research/roadmap.md) · [Source leads](research/sources.md)
+[Open-source apps](research/open-source-apps.md) · [TV app checklist](research/tv-apps.md) · [Research index](research/README.md) · [Firmware comparison](research/offline-comparison.md) · [Roadmap](research/roadmap.md) · [Source leads](research/sources.md)
 
 </div>
 
@@ -17,7 +17,7 @@
 
 MJK-OS explores how to run a newer Android system on the TV's original mainboard while keeping broadcast channels, HDMI input switching, the infrared remote, display controls, audio and standby working.
 
-Our first upgrade target is **[Android 4.4.4 KitKat](research/kitkat.md)**. We reproduced the stock boot and recovery images byte for byte. The first KitKat build reached ext4 validation. Vendor library compatibility and boot testing remain open. Android 5.1.1 is the next candidate if KitKat proves stable.
+Our first upgrade target is **[Android 4.4.4 KitKat](research/kitkat.md)**. We reproduced the stock boot and recovery images byte for byte. The [alpha.4 build](https://github.com/MJKhaani/Daewoo-DLE-42F8000-DPB/actions/runs/53035946969) passed filesystem validation and published an engineering image. It includes the generic Launcher2. We selected Simple TV Launcher, Amaze File Manager, VLC and LeanKeyboardF for testing. Inputs and Live TV still require board-specific integration. Vendor library compatibility and boot testing remain open. Android 5.1.1 is the next candidate if KitKat proves stable.
 
 > [!WARNING]
 > **No flashable ROM is available.** We haven't tested a restore. The upgrade package we examined recreates the partition table and erases user data and TV settings. Even a matching model name and build label don't establish that a package is safe to install.
