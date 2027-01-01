@@ -70,7 +70,7 @@ Static inspection of stock classes.dex found these references. An APK can bundle
 | SkySettingNet, SkyMyApps | Reference for network setup and app navigation |
 | SkyRecovery, SkyUpgradeLocal, SkyUpgradeOnline | Original maintenance entry points. Compatibility with a replacement OS is unknown. |
 
-Keep the stock APKs private. Their presence on the backup does not establish that they will run on KitKat. Preserve system support packages such as InputDevices, SettingsProvider, MediaProvider and the input method while testing.
+For alpha.5 the [private overlay](open-source-apps.md#private-stock-controls) reuses four original APKs temporarily. Keep the stock APKs private. Their presence on the backup does not establish that they will run on KitKat. Preserve system support packages such as InputDevices, SettingsProvider, MediaProvider and the input method while testing.
 
 ## Implementation order
 

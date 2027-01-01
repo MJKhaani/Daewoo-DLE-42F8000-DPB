@@ -22,11 +22,14 @@ def package(image, output, sha, tag):
         f'Raw ext4 signature present. Size {size} of {limit} bytes.\n'
         'Engineering build only. Vendor ABI, boot and TV functions untested. Do not flash.\n')
     with (output/'SHA256SUMS').open('w') as out:
-        for name in ('system.img', 'manifest.xml', 'build-info.json', 'compatibility-report.txt'):
+        files = ['system.img', 'manifest.xml', 'build-info.json', 'compatibility-report.txt']
+        if (output/'TV-APPS.txt').is_file():
+            files.append('TV-APPS.txt')
+        for name in files:
             with (output/name).open('rb') as f:
                 print(hashlib.file_digest(f, 'sha256').hexdigest(), name, sep='  ', file=out)
 
 
 if __name__ == '__main__':
-    package(Path(os.environ['AOSP'])/'out/target/product/sky6369/system.img',
+    package(Path(os.environ['RUNNER_TEMP'])/'with-apps.img',
             Path(os.environ['RUNNER_TEMP'])/'results', os.environ['GITHUB_SHA'], os.environ['ANDROID_TAG'])

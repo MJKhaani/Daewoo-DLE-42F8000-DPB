@@ -71,6 +71,12 @@ jobs:
         run: bash ci/run.sh "${{ steps.inputs.outputs.key }}" 2>&1 | tee -a "$RUNNER_TEMP/build.log"
       - name: Repair safe ext4 inconsistencies and verify generated system image
         run: bash ci/check_ext4.sh
+      - name: Install pinned TV apps and verify the new image
+        run: |
+          python3 tools/assemble_tv_image.py "$AOSP/out/target/product/sky6369/system.img" \
+            "$RUNNER_TEMP/with-apps.img" --cache "$RUNNER_TEMP/apks"
+          debugfs -R "dump /etc/TV-APPS.txt $RUNNER_TEMP/results/TV-APPS.txt" "$RUNNER_TEMP/with-apps.img"
+          test -s "$RUNNER_TEMP/results/TV-APPS.txt"
       - name: Package verified image
         run: |
           python3 ci/package_image.py
@@ -119,4 +125,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" results/* --repo "$GITHUB_REPOSITORY" \
             --verify-tag --prerelease --title "MJK-OS $GITHUB_REF_NAME" \
-            --notes "Android 4.4.4 system-only engineering build. Missing TV integration. Do not flash."
+            --notes "KitKat with Simple TV Launcher, Amaze, VLC and LeanKeyboardF. See TV-APPS.txt for sources and licenses. Proprietary TV controls require the private overlay. Engineering build only. Do not flash."

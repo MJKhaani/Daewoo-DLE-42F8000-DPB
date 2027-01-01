@@ -1,4 +1,4 @@
-﻿# Open-source TV app selection
+# Open-source TV app selection
 
 Use plain feature names in navigation. Keep upstream app labels and attribution intact. The project name applies to the firmware only. Prefer maintained upstream projects with a compatible release, a ten-foot interface and remote navigation. The selections are test candidates for API 19 and ARMv7. Alpha.4 contains none of the four replacements.
 
@@ -28,6 +28,31 @@ Amaze offers the broadest feature set among the candidates reviewed that declare
 | Quick Settings, Picture, Sound, HDMI-CEC, Remote, Sleep Timer | Use SystemUI and Android services for generic controls. Connect vendor functions through a narrow hardware adapter. |
 | Updates, Recovery, Diagnostics | Keep installation disabled until the rollback path is verified. Avoid importing old vendor updater APKs. |
 
+## Alpha.5 test images
+
+The [assembly tool](../tools/assemble_tv_image.py) adds the four pinned upstream releases above to a copy of the public KitKat system image. It verifies the downloads, installs the original signed APKs and ARMv7 libraries, reads back the files and runs a read-only filesystem check. Sources and license texts are in TV-APPS.txt alongside the release image and under /system/etc. Launcher2 and LatinIME remain available for fallback. Select the new Home and keyboard manually during testing.
+
+### Private stock controls
+
+Only the owner of the matching V01.07.14 backup can reproduce this profile from the repository alone plus their local files. Keep all output under ignored backups/. Use Python 3.11+, 7-Zip, debugfs and e2fsck. Run from the repository root with a local copy of the public app-enabled image.
+
+```sh
+python -B tools/assemble_tv_image.py --stock-only backups/alpha5/apps.img backups/alpha5/system-tv-test.img
+```
+
+| Original app | Test role |
+|---|---|
+| Skyworth | Live TV, channels, guide, HDMI-CEC and input information |
+| SkySetting | Picture, sound, tuning and source selection |
+| StandardServices | Background TV key and source handling |
+| TvProvider | TV settings and database access |
+
+The private overlay includes the MStar Java bridge, native TV clients, tvosAddition and the original IR modules. SkyLauncher, MSystemUI, SkyFactory, SkyRecovery, SkyUpgradeLocal and SkyUpgradeOnline are excluded. Some original screens may still link to missing components. The AOSP power manager remains in place.
+
+A local rehearsal used the untrimmed alpha.4 system as its base. To reproduce the public app layer on that base first, run `python -B tools/assemble_tv_image.py backups/alpha4/system.img backups/alpha5/apps.img`. Use new output paths on repeat runs. The alpha.5 CI build also applies the [app exclusions](../device/daewoo/sky6369/trim.mk).
+
+**No flashing.** The stock apps request the Android system UID. All four verified against the same public test certificate as the KitKat platform. These keys are unsuitable for production. No device boot was attempted. The stock boot classpath references com.mstar.android.jar, but KitKat init, Binder and JNI compatibility still require testing. The separate tvservice, customer and database partitions are not contained in this system image.
+
 ## Local test profile
 
 Use the [profile builder](../tools/prepare_tv_apps.py) from the repo root with Python 3.11+ and Android SDK Build Tools on PATH. Obtain standalone signed APKs from trusted upstream releases or build reviewed source tags. Put them in ignored `backups/tv-apps/` as `Home.apk`, `Files.apk`, `Media.apk` and `Keyboard.apk`. Filenames are local aliases and do not rename the apps.
@@ -36,6 +61,6 @@ Use the [profile builder](../tools/prepare_tv_apps.py) from the repo root with P
 python -B tools/prepare_tv_apps.py Home Files
 ```
 
-Omit the roles to process all four. The tool checks API 19 signature compatibility, package and version labels, manifest markers and native ABI where present. Compare printed signer fingerprints against a trusted publisher or your own signing records. A valid signature alone cannot establish provenance. The output is a separate test bundle in `backups/tv-apps/checked/`. The public ROM build does not consume it.
+Omit the roles to process all four. The tool checks API 19 signature compatibility, package and version labels, manifest markers and native ABI where present. Compare printed signer fingerprints against a trusted publisher or your own signing records. A valid signature alone cannot establish provenance. The output is a separate test bundle in `backups/tv-apps/checked/`. The public workflow fetches its own pinned copies independently of this bundle.
 
 Test as ordinary user apps on an ARMv7 KitKat emulator first. Verify Home and Back behavior, D-pad focus, Persian text entry, low-memory restarts and storage impact. Test real USB and video decoding later on verified hardware. Review compatible versions, notices, source distribution and changes before bundling any third-party app. Avoid installing four privileged system apps just to evaluate them.

@@ -21,6 +21,9 @@ class Packaging(unittest.TestCase):
             package(src, root, 'test', 'test')
             self.assertEqual((root/'system.img').read_bytes(), src.read_bytes())
             self.assertEqual(len((root/'SHA256SUMS').read_text().splitlines()), 4)
+            (root/'TV-APPS.txt').write_text('Example app licenses')
+            package(src, root, 'test', 'test')
+            self.assertIn('  TV-APPS.txt', (root/'SHA256SUMS').read_text())
             with src.open('r+b') as f:
                 f.truncate(629145601)
             with self.assertRaises(ValueError):
